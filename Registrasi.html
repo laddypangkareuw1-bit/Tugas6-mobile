@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrasi</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- TANPA SIDEBAR & TANPA IFRAME: registrasi full page -->
+  <section class="login-page" style="background-image: url('image/images (6).jpeg'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+    <div class="login-card">
+      <h2>Registrasi</h2>
+
+      <form id="registerForm">
+        <div class="field">
+          <input type="text" id="regUsername" placeholder="Username" autocomplete="username" required />
+        </div>
+
+        <div class="field">
+          <input type="email" id="regEmail" placeholder="Email" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <input type="password" id="regPassword" placeholder="Password" autocomplete="new-password" required />
+        </div>
+
+        <div class="field">
+          <input type="password" id="regConfirmPassword" placeholder="Konfirmasi Password" autocomplete="new-password" required />
+        </div>
+
+        <div class="actions">
+          <button type="submit">Daftar</button>
+        </div>
+
+        <div class="help-links">
+          <a href="Login.html">Sudah punya akun? Login</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirmPassword').value;
+
+      if(password !== confirm){
+        alert('Konfirmasi password tidak sesuai.');
+        return;
+      }
+
+      // Demo saja: tidak menyimpan ke backend
+      alert('Registrasi berhasil! Silakan login, ' + username);
+      window.location.href = 'Login.html';
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body style="margin:0; background:transparent;">
+  <section class="about-section">
+    <h2 style="text-align: center; margin-bottom: 1.1rem; font-size: 2rem; color: #333;">Tentang Kami</h2>
+    <p style="text-align: center; max-width: 800px; margin: 0 auto; color: #666; font-size: 1.1rem;">
+      Amor's Cake adalah toko kue yang fokus pada kualitas bahan dan rasa untuk setiap momen spesial Anda.
+    </p>
+
+    <div class="about-actions">
+      <!-- GANTI URL/ALAMAT DI BAWAH jika lokasi toko berbeda -->
+      <a
+        class="btn-maps"
+        href="https://www.google.com/maps?q=Amor%27s%20Cake&output=1"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+<i class="fas fa-location-dot"></i>
+        Buka di Google Maps
+      </a>
+    </div>
+
+    <!-- Embed Google Maps -->
+    <iframe
+      class="maps-embed"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.google.com/maps?q=Amor%27s%20Cake&output=embed"
+    ></iframe>
+
+    <!-- BERITA TERBARU (bersumber dari feed RSS berita) -->
+    <div class="news-section" id="news">
+      <h3 style="text-align:center; font-size:1.6rem; margin: 2rem 0 1rem; color:#333;">Berita Kuliner Terbaru</h3>
+      <p style="text-align:center; max-width:800px; margin: 0 auto 1.2rem; color:#666; font-size:1.02rem;">
+        Update otomatis dari sumber RSS (berdasarkan pencarian kuliner).
+      </p>
+
+      <div class="news-controls" style="display:flex; justify-content:center; gap: 0.75rem; flex-wrap:wrap; margin-bottom: 1rem;">
+        <button type="button" class="btn-news" id="btnRefresh" style="border:none; border-radius:25px; padding:0.7rem 1.2rem; cursor:pointer; font-weight:700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:#fff; display:inline-flex; align-items:center; gap:0.6rem;">
+          <i class="fas fa-rotate"></i>
+          Muat Ulang
+        </button>
+      </div>
+
+      <div id="newsList" class="news-list">Memuat berita...</div>
+      <div id="newsError" class="news-error" style="display:none; text-align:center; color:#b00020; margin-top:1rem; font-weight:600;"></div>
+    </div>
+  </section>
+
+  <script>
+    // Catatan: browser sering memblok akses RSS mentah karena CORS.
+    // Kita pakai rss2json (proxy) agar RSS -> JSON.
+
+    const FEED_RSS_URL = 'https://news.google.com/rss/search?q=kuliner&hl=id&gl=ID&ceid=ID:en';
+    const RSS2JSON_ENDPOINT = (url) => `https://rss2json.com/api.json?rss_url=${encodeURIComponent(url)}`;
+
+    const newsListEl = document.getElementById('newsList');
+    const newsErrorEl = document.getElementById('newsError');
+    const btnRefresh = document.getElementById('btnRefresh');
+
+    async function loadNews() {
+      if (!newsListEl) return;
+
+      newsErrorEl && (newsErrorEl.style.display = 'none');
+      newsListEl.textContent = 'Memuat berita...';
+
+      try {
+        const apiUrl = RSS2JSON_ENDPOINT(FEED_RSS_URL);
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        const items = data && data.items ? data.items : [];
+        if (!items.length) throw new Error('Berita tidak ditemukan.');
+
+        const topItems = items.slice(0, 6);
+
+        // Render minimal (tanpa ketergantungan CSS tambahan)
+        newsListEl.innerHTML = topItems.map(item => {
+          const title = String(item.title || '').replace(/\s+/g, ' ').trim();
+          const link = item.link || '#';
+          const pub = item.pubDate || '';
+          const source = (item.source && item.source.title) ? item.source.title : '';
+          return `
+            <a class="news-item" href="${link}" target="_blank" rel="noopener noreferrer">
+              <div class="news-item-title">${title}</div>
+              <div class="news-item-meta">${source ? source + ' • ' : ''}${pub ? pub.substring(0, 16).replace('T',' ') : ''}</div>
+            </a>
+          `;
+        }).join('');
+      } catch (err) {
+        newsListEl.textContent = '';
+        if (newsErrorEl) {
+          newsErrorEl.textContent = 'Gagal memuat berita. Coba lagi nanti.';
+          newsErrorEl.style.display = 'block';
+        }
+        console.error(err);
+      }
+    }
+
+    btnRefresh && btnRefresh.addEventListener('click', loadNews);
+    loadNews();
+  </script>
+</body>
+</html>
+
+
+
+
+

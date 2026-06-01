@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Produk</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Produk page (ditampilkan di dalam iframe) */
+    :root{
+      --primary: #667eea;
+      --primary-dark: #764ba2;
+      --accent: #a78bfa;
+      --dark:#333;
+      --gray:#666;
+      --light:#f4f4f4;
+      --success:#10b981;
+      --danger:#ef4444;
+      --white:#fff;
+      --border: rgba(0,0,0,0.08);
+    }
+
+    body{
+      margin:0;
+      background: transparent;
+      color: var(--dark);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Buat konten full sampai sisi kanan (ikut lebar iframe di kanan sidebar) */
+    .page-wrap{
+      padding: 1.5rem 1.5rem 2.5rem;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* Hilangkan margin/padding default browser yang kadang mengurangi lebar efektif */
+    .top-toolbar{
+      width: 100%;
+    }
+
+    .grid-area{
+      width: 100%;
+      margin-top: 1.2rem;
+    }
+
+
+    .top-toolbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 1rem;
+      margin: 0 0 1.2rem;
+      padding: 0 0.2rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box{
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+      display:flex;
+      gap: 0.7rem;
+      align-items:center;
+    }
+
+    .search-box i{
+      position:absolute;
+      left: 1rem;
+      color: rgba(102,126,234,0.9);
+      pointer-events:none;
+    }
+
+    .search-box input{
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 2.7rem;
+      border-radius: 14px;
+      border: 2px solid rgba(102,126,234,0.35);
+      outline:none;
+      font-size: 1rem;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(6px);
+    }
+
+    .search-box input:focus{
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(102,126,234,0.15);
+    }
+
+    .cart-summary{
+      display:flex;
+      align-items:center;
+      gap: 0.9rem;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+    }
+
+    .cart-summary .cart-title{
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .btn{
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      white-space: nowrap;
+    }
+
+    .btn:hover{ transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.35); }
+
+    .btn-secondary{
+      background: #ffffff;
+      color: var(--dark);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .btn-secondary:hover{ background: var(--light); }
+
+    .grid-area{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+      margin-top: 1.2rem;
+    }
+
+    .section-title{
+      text-align:center;
+      font-size: 2rem;
+      margin-bottom: 1.1rem;
+      color: #333;
+      font-weight: 800;
+    }
+
+    /* grid cards (memakai struktur yang ada di css/style.css) */
+    .card-grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.6rem;
+      margin-top: 2rem;
+    }
+
+    .card{
+      background: rgba(255,255,255,0.92);
+      border-radius: 15px;
+      overflow:hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      border: 1px solid var(--border);
+    }
+
+    .card:hover{ transform: translateY(-8px); box-shadow: 0 18px 45px rgba(0,0,0,0.15); }
+
+    .card-img{
+      width: 100%;
+      height: 200px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .card-content{ padding: 1.4rem 1.3rem 1.2rem; }
+
+    .card-title{ font-size: 1.35rem; margin-bottom: 0.4rem; color:#333; }
+    .card-description{ color: #666; margin-bottom: 1rem; line-height: 1.55; min-height: 44px; }
+
+    .card-footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 0.6rem;
+      padding: 1rem 1.3rem 1.2rem;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .card-price{ font-size: 1.25rem; font-weight: 800; color: #667eea; }
+
+    .qty-control{
+      display:flex;
+      align-items:center;
+      gap: 0.55rem;
+    }
+
+    .qty-btn{
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor:pointer;
+      font-weight:800;
+      transition: all 0.2s ease;
+    }
+
+    .qty-btn:hover{ background: var(--light); }
+
+    .qty-value{
+      min-width: 28px;
+      text-align:center;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .card-actions{
+      display:flex;
+      align-items:center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    /* CART MODAL */
+    .modal-overlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 9999;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.show{ display:flex; }
+
+    .modal{
+      width: min(820px, 100%);
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 70px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.4);
+      overflow:hidden;
+    }
+
+    .modal-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 1rem;
+      padding: 1.2rem 1.4rem;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      background: linear-gradient(135deg, rgba(102,126,234,0.12), rgba(118,75,162,0.12));
+    }
+
+    .modal-header h2{ margin:0; font-size: 1.4rem; }
+    .close-btn{
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor:pointer;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .modal-body{
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1rem;
+      padding: 1rem 1.4rem 1.4rem;
+    }
+
+    .cart-items{
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      overflow:auto;
+      max-height: 420px;
+    }
+
+    .cart-item{
+      display:flex;
+      gap: 0.9rem;
+      align-items:flex-start;
+      padding: 1rem;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .cart-item:last-child{ border-bottom:none; }
+
+    .cart-thumb{
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(45deg, #ff6b6b, #feca57);
+      flex-shrink:0;
+    }
+
+    .cart-item-info{ flex:1; }
+    .cart-item-title{ font-weight: 800; margin-bottom: 0.2rem; }
+    .cart-item-meta{ color: var(--gray); font-size: 0.9rem; margin-bottom: 0.6rem; }
+
+    .cart-item-actions{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 0.8rem;
+    }
+
+    .cart-item-price{ font-weight: 900; color:#667eea; }
+
+    .link-danger{
+      border:none;
+      background: transparent;
+      color: var(--danger);
+      cursor:pointer;
+      font-weight: 800;
+      padding: 0;
+    }
+
+    .summary-box{
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background:#fff;
+      padding: 1rem;
+      height: fit-content;
+    }
+
+    .summary-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 1rem;
+      margin: 0.6rem 0;
+      color: var(--gray);
+      font-weight: 600;
+    }
+
+    .summary-row strong{ color: var(--dark); }
+
+    .summary-total{
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 2px solid rgba(0,0,0,0.06);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size: 1.2rem;
+    }
+
+    .empty-cart{
+      padding: 2rem 1.2rem;
+      text-align:center;
+      color: var(--gray);
+    }
+
+    @media (max-width: 900px){
+      .modal-body{ grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="top-toolbar">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input id="searchInput" type="text" placeholder="Cari produk..." autocomplete="off" />
+      </div>
+
+      <div class="cart-summary">
+        <div class="cart-title"><i class="fas fa-shopping-cart" style="color:#667eea"></i> Keranjang</div>
+        <div class="badge" id="cartCountBadge">0</div>
+        <button class="btn btn-secondary" id="openCartBtn" type="button">
+          <i class="fas fa-eye"></i> Lihat
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-area">
+      <div>
+        <div class="section-title">Produk yang akan dijual</div>
+        <div class="card-grid" id="productGrid">
+          <!-- Products injected by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART MODAL -->
+  <div class="modal-overlay" id="cartModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <div class="modal-header">
+        <h2 id="cartModalTitle"><i class="fas fa-shopping-cart" style="color:#667eea"></i> Keranjang Belanja</h2>
+        <button class="close-btn" id="closeCartBtn" type="button" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="cart-items" id="cartItemsContainer"></div>
+
+        <div class="summary-box">
+          <div class="summary-row"><span>Jumlah item</span><strong id="cartItemCount">0</strong></div>
+          <div class="summary-row"><span>Subtotal</span><strong id="cartSubtotal">Rp 0</strong></div>
+          <div class="summary-total">
+            <span>Total</span>
+            <strong id="cartTotal">Rp 0</strong>
+          </div>
+          <div style="height: 0.9rem"></div>
+          <button class="btn" id="checkoutBtn" type="button">
+            <i class="fas fa-credit-card"></i> Ke Pembayaran
+          </button>
+          <div style="height: 0.7rem"></div>
+          <button class="btn btn-secondary" id="clearCartBtn" type="button">
+            <i class="fas fa-trash"></i> Kosongkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 'p1', name: 'Birthday Cake Coklat', price: 299000, desc: 'Birthday cake dengan rasa coklat lembut dan dekor elegan.', imgBg: 'linear-gradient(45deg, #ff6b6b, #feca57)' },
+      { id: 'p2', name: 'Wedding Cake Vanila', price: 499000, desc: 'Wedding cake vanila yang creamy dengan tampilan mewah.', imgBg: 'linear-gradient(45deg, #48dbfb, #0abde3)' },
+      { id: 'p3', name: 'Cake Red Velvet', price: 199000, desc: 'Red velvet lembut dengan taburan keju dan rasa yang kaya.', imgBg: 'linear-gradient(45deg, #ff9a9e, #fecfef)' },
+      { id: 'p4', name: 'Fruit Cake Spesial', price: 399000, desc: 'Fruit cake segar dengan topping buah dan cita rasa premium.', imgBg: 'linear-gradient(45deg, #a8edea, #fed6e3)' },
+    ];
+
+    const CART_KEY = 'amor_cart_v1';
+
+    function rupiah(n){
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function loadCart(){
+      try{
+        const raw = localStorage.getItem(CART_KEY);
+        return raw ? JSON.parse(raw) : {};
+      }catch(e){
+        return {};
+      }
+    }
+
+    function saveCart(cart){
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function cartToArray(cart){
+      const arr = [];
+      for(const [id, item] of Object.entries(cart)){
+        const p = products.find(x => x.id === id);
+        if(!p) continue;
+        arr.push({ ...p, qty: item.qty });
+      }
+      return arr;
+    }
+
+    function getCartTotals(cart){
+      const arr = cartToArray(cart);
+      const itemCount = arr.reduce((s, it) => s + it.qty, 0);
+      const subtotal = arr.reduce((s, it) => s + it.qty * it.price, 0);
+      return { itemCount, subtotal, total: subtotal };
+    }
+
+    function setCartBadge(){
+      const cart = loadCart();
+      const { itemCount } = getCartTotals(cart);
+      document.getElementById('cartCountBadge').textContent = itemCount;
+    }
+
+    function renderProducts(list){
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+
+      list.forEach((p, idx) => {
+        const el = document.createElement('div');
+        el.className = 'card';
+        el.innerHTML = `
+          <div class="card-img" style="background-image:${p.imgBg}"></div>
+          <div class="card-content">
+            <h3 class="card-title">${p.name}</h3>
+            <p class="card-description">${p.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-price">${rupiah(p.price)}</span>
+            <div class="card-actions">
+              <div class="qty-control" data-qtyctl="${p.id}">
+                <button class="qty-btn" type="button" data-minus="${p.id}">-</button>
+                <div class="qty-value" id="qty_${p.id}">1</div>
+                <button class="qty-btn" type="button" data-plus="${p.id}">+</button>
+              </div>
+              <button class="btn" type="button" data-add="${p.id}">
+                <i class="fas fa-cart-plus"></i> Tambah
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+
+        const qtyVal = document.getElementById(`qty_${p.id}`);
+        el.querySelector('[data-minus="'+p.id+'"]').addEventListener('click', () => {
+          let v = parseInt(qtyVal.textContent, 10);
+          v = Math.max(1, v - 1);
+          qtyVal.textContent = v;
+        });
+        el.querySelector('[data-plus="'+p.id+'"]').addEventListener('click', () => {
+          let v = parseInt(qtyVal.textContent, 10);
+          v = Math.min(99, v + 1);
+          qtyVal.textContent = v;
+        });
+
+        el.querySelector('[data-add="'+p.id+'"]').addEventListener('click', () => {
+          const qty = parseInt(qtyVal.textContent, 10);
+          const cart = loadCart();
+          cart[p.id] = cart[p.id] ? { qty: cart[p.id].qty + qty } : { qty };
+          saveCart(cart);
+          setCartBadge();
+          alert('Ditambahkan ke keranjang: ' + p.name + ' (x' + qty + ')');
+        });
+      });
+    }
+
+    function renderCart(){
+      const overlay = document.getElementById('cartModalOverlay');
+      const container = document.getElementById('cartItemsContainer');
+
+      const cart = loadCart();
+      const items = cartToArray(cart);
+
+      if(items.length === 0){
+        container.innerHTML = '<div class="empty-cart"><i class="fas fa-box" style="font-size:2rem; color:#bbb"></i><p style="margin-top:0.7rem; font-weight:700;">Keranjang masih kosong</p></div>';
+      } else {
+        container.innerHTML = items.map(it => `
+          <div class="cart-item">
+            <div class="cart-thumb" style="background-image:${it.imgBg}"></div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">${it.name}</div>
+              <div class="cart-item-meta">Harga: ${rupiah(it.price)} • Qty: ${it.qty}</div>
+              <div class="cart-item-actions">
+                <div class="cart-item-price">${rupiah(it.qty * it.price)}</div>
+                <div class="qty-control" style="gap:0.4rem;">
+                  <button class="qty-btn" type="button" data-dec="${it.id}" aria-label="Kurangi">-</button>
+                  <div class="qty-value" id="cartqty_${it.id}">${it.qty}</div>
+                  <button class="qty-btn" type="button" data-inc="${it.id}" aria-label="Tambah">+</button>
+                  <button class="link-danger" type="button" data-remove="${it.id}">Hapus</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        items.forEach(it => {
+          container.querySelector('[data-dec="'+it.id+'" ]')
+            .addEventListener('click', () => {
+              const cart2 = loadCart();
+              cart2[it.id].qty = Math.max(1, cart2[it.id].qty - 1);
+              saveCart(cart2);
+              renderCart();
+              setCartBadge();
+            });
+          container.querySelector('[data-inc="'+it.id+'" ]')
+            .addEventListener('click', () => {
+              const cart2 = loadCart();
+              cart2[it.id].qty = Math.min(99, cart2[it.id].qty + 1);
+              saveCart(cart2);
+              renderCart();
+              setCartBadge();
+            });
+          container.querySelector('[data-remove="'+it.id+'" ]')
+            .addEventListener('click', () => {
+              const cart2 = loadCart();
+              delete cart2[it.id];
+              saveCart(cart2);
+              renderCart();
+              setCartBadge();
+            });
+        });
+      }
+
+      const totals = getCartTotals(cart);
+      document.getElementById('cartItemCount').textContent = totals.itemCount;
+      document.getElementById('cartSubtotal').textContent = rupiah(totals.subtotal);
+      document.getElementById('cartTotal').textContent = rupiah(totals.total);
+    }
+
+    function openCart(){
+      document.getElementById('cartModalOverlay').classList.add('show');
+      document.getElementById('cartModalOverlay').setAttribute('aria-hidden', 'false');
+      renderCart();
+    }
+
+    function closeCart(){
+      document.getElementById('cartModalOverlay').classList.remove('show');
+      document.getElementById('cartModalOverlay').setAttribute('aria-hidden', 'true');
+    }
+
+    // Events
+    document.getElementById('openCartBtn').addEventListener('click', openCart);
+    document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+    document.getElementById('cartModalOverlay').addEventListener('click', (e) => {
+      if(e.target.id === 'cartModalOverlay') closeCart();
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      if(!confirm('Kosongkan keranjang?')) return;
+      localStorage.removeItem(CART_KEY);
+      setCartBadge();
+      renderCart();
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      // Di dalam aplikasi ini, halaman pembayaran ada di iframe route Pembayaran.html.
+      // Karena kita berada di dalam iframe, cukup redirect parent via lokasi hash.
+      // Parent: Home.html memakai data-route products => Pembayaran.html
+      window.location.href = 'Pembayaran.html';
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      renderProducts(filtered);
+    });
+
+    // init
+    setCartBadge();
+    renderProducts(products);
+  </script>
+</body>
+</html>
+

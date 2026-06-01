@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- TANPA SIDEBAR & TANPA IFRAME: login full page -->
+  <section class="login-page" style="background-image: url('image/images (5).jpeg'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+    <div class="login-card">
+      <h2>Amor's Cake</h2>
+
+      <form id="loginForm">
+        <div class="field">
+          <input type="text" id="username" placeholder="Username" autocomplete="username" required />
+        </div>
+
+        <div class="field">
+          <input type="password" id="password" placeholder="Password" autocomplete="current-password" required />
+        </div>
+
+        <div class="actions">
+          <button type="submit">Login</button>
+        </div>
+
+        <div class="help-links">
+          <a href="Lupa passwd.html">lupa password?</a>
+          &nbsp;/&nbsp;
+          <a href="Registrasi.html">Daftar</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      const SESSION_KEY = 'amor_user_session_v1';
+
+      if(username === 'Laddy' && password === '1234554321'){
+        alert('Login berhasil! Selamat datang, ' + username);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          username,
+          email: '-',
+          loginAt: new Date().toISOString()
+        }));
+        window.location.href = 'Home.html';
+      } else {
+        alert('Login gagal! Username atau password salah.');
+      }
+    });
+  </script>
+</body>
+</html>
+

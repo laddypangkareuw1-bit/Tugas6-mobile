@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lupa Password</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- TANPA SIDEBAR & TANPA IFRAME: lupa password full page -->
+  <section class="login-page" style="background-image: url('image/images (5).jpeg'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+    <div class="login-card">
+      <h2>Lupa Password</h2>
+
+      <form id="forgotForm">
+        <div class="field">
+          <input type="email" id="forgotEmail" placeholder="Masukkan email" autocomplete="email" required />
+        </div>
+
+        <div class="actions">
+          <button type="submit">Kirim Link Reset</button>
+        </div>
+
+        <div class="help-links">
+          <a href="Login.html">Kembali ke login</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('forgotForm').addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const email = document.getElementById('forgotEmail').value.trim();
+      alert('Link reset password telah dikirim ke: ' + email + ' (demo)');
+      window.location.href = 'Login.html';
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amor's Cake</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- MOBILE TOGGLE BUTTON -->
+    <button class="mobile-toggle" id="mobileToggle">
+<i class="fas fa-bars"></i>
+    </button>
+
+    <!-- OVERLAY -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo" id="logoToggle">
+                <i class="fas fa-cookie-bite"></i>
+                <span class="logo-text">Amor's Cake</span>
+            </a>
+            <button class="toggle-btn" id="sidebarToggle">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="Home.html" class="nav-link active" data-route="home">
+                    <i class="fas fa-home"></i>
+                    <span class="nav-text">Home</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="#product" class="nav-link" data-route="products">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="nav-text">Product</span>
+                </a>
+            </li>
+
+
+            <li class="nav-item">
+                <button class="nav-link has-submenu" type="button">
+                    <i class="fas fa-info-circle"></i>
+                    <span class="nav-text">About</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </button>
+
+                <ul class="submenu">
+                    <li>
+                        <a href="#about" class="nav-link submenu-link" data-route="about">Tentang Kami</a>
+                    </li>
+                    <li>
+                        <a href="#camera" class="nav-link submenu-link" data-route="camera">Kamera</a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="#contact" class="nav-link" data-route="contact">
+                    <i class="fas fa-envelope"></i>
+                    <span class="nav-text">Contact</span>
+                </a>
+            </li>
+
+
+
+            <li class="nav-item">
+                <a href="#settings" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-bottom">
+                <a href="#" class="nav-link" id="accountLink">
+                    <i class="fas fa-user"></i>
+                    <span class="nav-text">Akun</span>
+                </a>
+
+                <a href="#" class="nav-link" id="logoutLink">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-container" id="mainContainer">
+        <main class="main-content">
+            <!-- Konten utama diganti lewat iframe (tidak scroll halaman utama) -->
+            <iframe id="dynamicFrame" class="dynamic-frame" title="Konten" frameborder="0"></iframe>
+        </main>
+    </div>
+
+    <script>
+        // Elements
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const logoToggle = document.getElementById('logoToggle');
+        const mainContainer = document.getElementById('mainContainer');
+        const mobileToggle = document.getElementById('mobileToggle');
+        const overlay = document.getElementById('overlay');
+
+        // Toggle submenu (untuk menu yang pakai button.has-submenu)
+        document.querySelectorAll('.has-submenu').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.closest('.nav-item').classList.toggle('open');
+            });
+        });
+
+        // Logo toggle functionality (hilang/muncul nama logo)
+        let isLogoCollapsed = false;
+        logoToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            isLogoCollapsed = !isLogoCollapsed;
+
+            if (isLogoCollapsed) {
+                logoToggle.classList.add('collapsed');
+            } else {
+                logoToggle.classList.remove('collapsed');
+            }
+        });
+
+        // Sidebar collapse/expand
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContainer.classList.toggle('expanded');
+        });
+
+        // Mobile sidebar toggle
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.add('mobile-open');
+            overlay.classList.add('active');
+        });
+
+        // Close mobile sidebar
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('active');
+        });
+
+        // Close mobile sidebar when clicking nav link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.remove('mobile-open');
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Active nav link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function () {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Routing via iframe
+        const dynamicFrame = document.getElementById('dynamicFrame');
+        const routeMap = {
+            home: 'Home-iframe.html',
+            about: 'About-iframe.html',
+            camera: 'Camera-iframe.html',
+            contact: 'Contact-iframe.html',
+            products: 'Produk-iframe.html',
+            account: 'Akun-iframe.html'
+        };
+
+
+
+
+        function loadFrame(routeKey) {
+            const src = routeMap[routeKey] || routeMap.home;
+            dynamicFrame.src = src;
+        }
+
+        // Intercept menu items that have data-route (khusus menu di nav-menu)
+        document.querySelectorAll('ul.nav-menu [data-route]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                const routeKey = el.getAttribute('data-route');
+                loadFrame(routeKey);
+            });
+        });
+
+        // Akun (membuka halaman akun setelah login) & Logout
+        const SESSION_KEY = 'amor_user_session_v1';
+        const accountLink = document.getElementById('accountLink');
+        const logoutLink = document.getElementById('logoutLink');
+
+        accountLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            const raw = localStorage.getItem(SESSION_KEY);
+            if(!raw){
+                window.location.href = 'Login.html';
+                return;
+            }
+            loadFrame('account');
+        });
+
+        logoutLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem(SESSION_KEY);
+            // kembali ke halaman utama (dan iframe home)
+            loadFrame('home');
+            // opsional: langsung ke Login agar state konsisten
+            window.location.href = 'Login.html';
+        });
+
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024) {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            }
+        });
+
+        // Default tampilkan home
+        loadFrame('home');
+    </script>
+</body>
+</html>
+

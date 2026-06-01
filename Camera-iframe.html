@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akses Kamera</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="margin:0; background:transparent;">
+  <section class="camera-section">
+    <h2 style="text-align: center; margin-bottom: 1rem; font-size: 2rem; color: #333;">Kamera</h2>
+
+    <div style="max-width: 900px; margin: 0 auto; display: grid; gap: 1rem; padding: 1rem; border-radius: 12px; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+      <div style="display:flex; gap: 1rem; flex-wrap: wrap; justify-content:center;">
+        <button id="startCameraBtn" class="btn" type="button">Mulai Kamera</button>
+        <button id="stopCameraBtn" class="btn" type="button" style="background:#6c757d;">Stop</button>
+      </div>
+
+      <video id="videoPreview" autoplay playsinline muted style="width:100%; max-height: 420px; background:#000; border-radius: 12px;"></video>
+
+      <p id="cameraStatus" style="text-align:center; margin: 0; color:#333;"></p>
+    </div>
+  </section>
+
+  <script>
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const stopCameraBtn = document.getElementById('stopCameraBtn');
+    const videoPreview = document.getElementById('videoPreview');
+    const cameraStatus = document.getElementById('cameraStatus');
+
+    let cameraStream = null;
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (cameraStatus) cameraStatus.textContent = 'Browser tidak mendukung akses kamera.';
+        return;
+      }
+
+      try {
+        if (cameraStatus) cameraStatus.textContent = 'Meminta izin kamera...';
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
+          audio: false
+        });
+
+        if (videoPreview) videoPreview.srcObject = cameraStream;
+        if (cameraStatus) cameraStatus.textContent = 'Kamera aktif.';
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Gagal mengakses kamera.';
+        if (cameraStatus) cameraStatus.textContent = `Error: ${msg}`;
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      if (videoPreview) videoPreview.srcObject = null;
+      if (cameraStatus) cameraStatus.textContent = 'Kamera dihentikan.';
+    }
+
+    if (startCameraBtn) startCameraBtn.addEventListener('click', startCamera);
+    if (stopCameraBtn) stopCameraBtn.addEventListener('click', stopCamera);
+
+    // stop kamera jika iframe dipindah/unload
+    window.addEventListener('beforeunload', stopCamera);
+  </script>
+</body>
+</html>
+
